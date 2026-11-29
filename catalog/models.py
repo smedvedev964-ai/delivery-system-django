@@ -1,7 +1,7 @@
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.utils.text import slugify
-from .validators import validate_product_image, validate_restaurant_image
+from .validators import validate_product_image
 
 
 class Restaurant(models.Model):
@@ -10,10 +10,6 @@ class Restaurant(models.Model):
     description = models.TextField("Описание", blank=True)
     cuisine = models.CharField("Кухня", max_length=80, db_index=True)
     address = models.CharField("Адрес", max_length=255, blank=True)
-    image = models.ImageField(
-        "Фото ресторана", upload_to="restaurants/", blank=True,
-        validators=[validate_restaurant_image],
-    )
     image_url = models.URLField("Фотография ресторана", blank=True)
     logo_url = models.URLField("Логотип", blank=True)
     rating = models.DecimalField(

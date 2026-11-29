@@ -6,9 +6,9 @@ MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024
 ALLOWED_PRODUCT_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
-def _validate_image(upload, subject):
+def validate_product_image(upload):
     if upload.size > MAX_PRODUCT_IMAGE_SIZE:
-        raise ValidationError(f"Изображение {subject} должно быть не больше 5 МБ.")
+        raise ValidationError("Изображение блюда должно быть не больше 5 МБ.")
 
     try:
         upload.seek(0)
@@ -24,11 +24,3 @@ def _validate_image(upload, subject):
 
     if image_format not in ALLOWED_PRODUCT_IMAGE_FORMATS:
         raise ValidationError("Допустимые форматы изображения: JPEG, PNG и WebP.")
-
-
-def validate_product_image(upload):
-    _validate_image(upload, "блюда")
-
-
-def validate_restaurant_image(upload):
-    _validate_image(upload, "ресторана")

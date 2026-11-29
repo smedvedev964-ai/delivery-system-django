@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title">
-  <title id="title">Заглушка фото блюда</title>
-  <rect width="960" height="540" fill="#f3f1eb"/>
-  <circle cx="480" cy="228" r="150" fill="#fff" stroke="#2d2c26" stroke-width="8"/>
-  <circle cx="480" cy="228" r="120" fill="none" stroke="#d9d6cc" stroke-width="4"/>
-  <path d="M420 245c18-48 49-72 91-72 26 0 48 9 67 28-12 50-43 77-91 77-26 0-49-11-67-33Z" fill="#ffd34f"/>
-  <path d="M451 257c25-24 53-41 86-56" fill="none" stroke="#2d2c26" stroke-linecap="round" stroke-width="7"/>
-  <text x="480" y="455" fill="#2d2c26" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="4" text-anchor="middle">ФОТО БЛЮДА</text>
-</svg>

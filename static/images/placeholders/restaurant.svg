@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="title">
-  <title id="title">Заглушка фото ресторана</title>
-  <rect width="1000" height="520" fill="#f3f1eb"/>
-  <path d="M285 205h430v205H285z" fill="#fff" stroke="#2d2c26" stroke-width="8"/>
-  <path d="M265 204 310 115h380l45 89" fill="#ffd34f" stroke="#2d2c26" stroke-linejoin="round" stroke-width="8"/>
-  <path d="M330 115v89m85-89v89m85-89v89m85-89v89m85-89v89" fill="none" stroke="#2d2c26" stroke-width="6"/>
-  <path d="M365 260h95v150h-95zm175 0h115v83H540z" fill="#f3f1eb" stroke="#2d2c26" stroke-width="7"/>
-  <text x="500" y="475" fill="#2d2c26" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4" text-anchor="middle">ФОТО РЕСТОРАНА</text>
-</svg>

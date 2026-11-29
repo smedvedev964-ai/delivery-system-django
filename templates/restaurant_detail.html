@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% load static %}
 {% block title %}{{ restaurant.name }} — Везём{% endblock %}
 {% block content %}
 <section class="menu-layout">
   <div class="menu-main">
     <a class="back-link" href="{% url 'home' %}">← Все рестораны</a>
     <header class="restaurant-hero">
-      <img src="{% if restaurant.image %}{{ restaurant.image.url }}{% else %}{% static 'images/placeholders/restaurant.svg' %}{% endif %}" alt="{{ restaurant.name }}">
+      {% if restaurant.image_url %}<img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}">{% endif %}
       <div class="restaurant-hero-copy">
         <span class="eyebrow">{{ restaurant.cuisine }}</span>
         <h1>{{ restaurant.name }}</h1>
