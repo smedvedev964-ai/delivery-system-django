@@ -1,8 +1,7 @@
+{% load static %}
 <article class="dish-card">
   <div class="dish-photo">
-    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
-    {% elif product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
-    {% else %}<div class="dish-placeholder">🍽</div>{% endif %}
+    <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/placeholders/dish.svg' %}{% endif %}" alt="{{ product.name }}" loading="lazy">
     {% if product.stock > 0 %}
       {% if user.is_authenticated %}{% include "cart_product_control.html" with product=product quantity=product.cart_quantity %}
       {% else %}<a class="add-dish" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" aria-label="Войти и добавить {{ product.name }}" title="Войдите, чтобы добавить в корзину">+</a>{% endif %}

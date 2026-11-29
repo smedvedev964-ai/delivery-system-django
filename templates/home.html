@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Рестораны — Везём{% endblock %}
 {% block content %}
 <section class="restaurants-page">
@@ -24,7 +25,7 @@
     {% for restaurant in restaurants %}
       <a class="restaurant-card" href="{% url 'restaurant_detail' restaurant.slug %}">
         <div class="restaurant-cover">
-          {% if restaurant.image_url %}<img class="restaurant-cover-photo" src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}" loading="lazy">{% else %}<div class="cover-fallback">Везём</div>{% endif %}
+          <img class="restaurant-cover-photo" src="{% if restaurant.image %}{{ restaurant.image.url }}{% else %}{% static 'images/placeholders/restaurant.svg' %}{% endif %}" alt="{{ restaurant.name }}" loading="lazy">
           <span class="favorite-mark" aria-hidden="true">♡</span>
         </div>
         <div class="restaurant-meta">
