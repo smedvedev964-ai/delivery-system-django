@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}
+  Мои заказы — Везём.
+{% endblock %}
+{% block content %}
+  <section class="page-wrap content-page">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">ИСТОРИЯ ПОКУПОК</span>
+        <h1>
+          Мои заказы
+        </h1>
+      </div>
+    </div>
+    <div class="orders-list">
+      {% for order in orders %}
+        <article class="order-row">
+          <div>
+            <span class="eyebrow">ЗАКАЗ №{{ order.id }}</span>
+            <h2>
+              {{ order.created_at|date:'d.m.Y · H:i' }}
+            </h2>
+            <p>
+              {{ order.delivery_address }}
+            </p>
+            <p class="order-products">
+              {% for p in order.products.all %}
+                {{ p.name }}
+                {% if not forloop.last %}
+                  ,
+                {% endif %}
+              {% endfor %}
+            </p>
+          </div>
+          <div class="order-status">
+            <span>{{ order.get_status_display }}</span><strong>{{ order.total }} €</strong>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state">
+          <h2>
+            Заказов пока нет
+          </h2>
+          <p>
+            Когда оформите первый заказ, он появится здесь.
+          </p>
+          <a class="text-link" href="{% url 'home' %}">Выбрать ресторан ↗</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

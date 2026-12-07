@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}
+  Заказ оформлен — Везём.
+{% endblock %}
+{% block content %}
+  <section class="success-page">
+    <span class="success-check">✓</span><span class="eyebrow">ГОТОВО</span>
+    <h1>
+      Заказ принят.
+    </h1>
+    <p>
+      Спасибо! Ресторан скоро начнёт готовить ваш заказ.
+    </p>
+    <div class="success-meta">
+      <span>Номер заказа</span><strong>№{{ order.id }}</strong><span>Сумма</span><strong>{{ order.total }} €</strong>
+    </div>
+    <a class="button button-dark" href="{% url 'home' %}">На главную <span>↗</span></a>
+  </section>
+{% endblock %}

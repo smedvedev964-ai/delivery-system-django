@@ -1,54 +1,61 @@
 {% load static %}
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191919">
-  <title>{% block title %}Везём — доставка еды{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="{% static 'css/site.css' %}" rel="stylesheet">
-  <link href="{% static 'css/restaurant_theme.css' %}" rel="stylesheet">
-  <link href="{% static 'css/ui_refresh.css' %}" rel="stylesheet">
-</head>
-<body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="{% url 'home' %}" aria-label="Везём — на главную">
-      <span class="brand-mark">в</span>
-      <span>везём<span class="brand-dot">.</span></span>
-    </a>
-    <form class="global-search" method="get" action="{% url 'home' %}">
-      <span>⌕</span><input type="search" name="q" placeholder="Искать рестораны и кухню" value="{{ search_query|default:'' }}" aria-label="Поиск ресторанов">
-    </form>
-    <a class="address-pill" href="{% if saved_delivery_address %}{% url 'accounts:edit_address' saved_delivery_address.id %}{% else %}{% url 'accounts:add_address' %}{% endif %}" title="{% if saved_delivery_address %}Изменить адрес доставки{% else %}Указать адрес доставки{% endif %}">⌖ <span>{% if saved_delivery_address %}{{ saved_delivery_address.street }}, д. {{ saved_delivery_address.house }}{% else %}Укажите адрес{% endif %}</span></a>
-    <a class="top-icon cart-icon-link" href="{% url 'cart:detail' %}" aria-label="Корзина" title="Корзина">🛒{% if cart_has_items %}<span class="cart-dot" aria-hidden="true"></span>{% endif %}</a>
-    {% if user.is_authenticated %}
-      {% if user.role == "client" %}<a class="top-icon" href="{% url 'orders:history' %}" aria-label="Мои заказы" title="Мои заказы">▤</a>{% endif %}
-      <a class="top-icon" href="{% url 'notifications:list' %}" aria-label="Уведомления" title="Уведомления">♧</a>
-      {% if user.role == "manager" or user.role == "admin" %}<a class="top-icon" href="{% url 'orders:manager' %}" aria-label="Управление заказами" title="Управление заказами">☷</a><a class="top-icon" href="{% url 'analytics:dashboard' %}" aria-label="Отчёты" title="Отчёты">▥</a>{% endif %}
-      {% if user.role == "courier" %}<a class="top-icon" href="{% url 'delivery:courier' %}" aria-label="Мои доставки" title="Мои доставки">➤</a>{% endif %}
-      <a class="top-icon" href="{% url 'accounts:profile' %}" aria-label="Профиль" title="Профиль">♙</a>
-      <form class="d-inline" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="top-icon border-0 bg-transparent" type="submit" aria-label="Выйти" title="Выйти">↪</button></form>
-    {% else %}
-      <a class="top-icon" href="{% url 'accounts:login' %}" aria-label="Войти">♙</a>
-    {% endif %}
-  </div>
-</header>
-<main>
-  {% if messages %}<div class="container pt-3" aria-live="polite">{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} mb-2">{{ message }}</div>{% endfor %}</div>{% endif %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="site-footer">
-  <div class="footer-inner">
-    <a class="brand footer-brand" href="{% url 'home' %}" aria-label="Везём — на главную"><span class="brand-mark">в</span><span>везём<span class="brand-dot">.</span></span></a>
-    <span>Доставка любимой еды</span>
-    <span>Учебный проект · 2026</span>
-  </div>
-</footer>
-<script src="{% static 'js/site.js' %}" defer></script>
-</body>
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f0"><title>
+    {% block title %}
+      Везём. — доставка еды
+    {% endblock %}
+    </title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="{% static 'css/site.css' %}" rel="stylesheet">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="{% url 'home' %}" aria-label="Везём — на главную">ВЕЗЁМ<span>.</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню"><span></span><span></span></button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация">
+          <a href="{% url 'home' %}">Рестораны</a>
+        </nav>
+        <form class="header-search" method="get" action="{% url 'home' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input name="q" type="search" placeholder="Найти ресторан" value="{{ search_query|default:'' }}" aria-label="Найти ресторан">
+        </form>
+        <div class="header-actions">
+          <a class="cart-link" href="{% url 'cart_detail' %}" aria-label="Корзина"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Корзина</span>
+          {% if cart_count %}
+            <i class="cart-dot"></i>
+          {% endif %}
+          </a>
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+              {% csrf_token %}<button class="account-link" type="submit">Выйти</button>
+            </form>
+          {% else %}
+            <a class="account-link" href="{% url 'accounts:login' %}">Войти</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+    <main>
+      {% if messages %}
+        <div class="notice-wrap">
+          {% for message in messages %}
+            <div class="notice notice-{{ message.tags|default:'info' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}
+      {% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="brand footer-brand" href="{% url 'home' %}">ВЕЗЁМ<span>.</span></a>
+        <p>
+          Хорошая еда. Вовремя.
+        </p>
+        <span class="footer-note">Сервис доставки еды · Учебный проект</span>
+      </div>
+    </footer>
+    <script src="{% static 'js/site.js' %}" defer></script>
+  </body>
 </html>

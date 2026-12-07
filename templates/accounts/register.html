@@ -1,14 +1,41 @@
-{% extends "base.html" %}
-{% block title %}Создать аккаунт — Везём{% endblock %}
+{% extends 'base.html' %}
+{% block title %}
+  Регистрация — Везём.
+{% endblock %}
 {% block content %}
-<section class="container py-5" style="max-width: 520px">
-  <p class="text-muted mb-2">Сначала — аккаунт</p>
-  <h1 class="mb-2">Начнём с аккаунта</h1>
-  <p class="text-muted mb-4">Укажите почту и придумайте пароль. Имя, телефон и адрес можно добавить после регистрации.</p>
-  <form method="post" class="card"><div class="card-body">{% csrf_token %}
-    {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}</div>{% endfor %}
-    <button class="btn btn-dark w-100" type="submit">Создать аккаунт</button>
-  </div></form>
-  <p class="mt-3">Уже зарегистрированы? <a href="{% url 'accounts:login' %}">Войти</a></p>
-</section>
+  <section class="auth-page">
+    <div class="auth-aside">
+      <span class="eyebrow">НАЧИНАЕМ?</span>
+      <h1>
+        Ваш следующий<br><em>вкусный заказ.</em>
+      </h1>
+      <p>
+        Создайте аккаунт — и выбирайте то, что хочется именно сегодня.
+      </p>
+    </div>
+    <div class="auth-panel">
+      <span class="eyebrow">НОВЫЙ АККАУНТ</span>
+      <h2>
+        Регистрация
+      </h2>
+      <form method="post" class="site-form">
+        {% csrf_token %}{{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}
+              <small class="field-help">{{ field.help_text|safe }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+              <small class="field-error">{{ error }}</small>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button class="button button-dark button-wide" type="submit">Создать аккаунт <span>↗</span></button>
+      </form>
+      <p class="auth-switch">
+        Уже зарегистрированы? <a href="{% url 'accounts:login' %}">Войти</a>
+      </p>
+    </div>
+  </section>
 {% endblock %}

@@ -1,62 +1,87 @@
-{% extends "base.html" %}
-{% block title %}{{ restaurant.name }} — Везём{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}
+  {{ restaurant.name }} — Везём.
+{% endblock %}
 {% block content %}
-<section class="menu-layout">
-  <div class="menu-main">
+  <section class="page-wrap restaurant-page">
     <a class="back-link" href="{% url 'home' %}">← Все рестораны</a>
-    <header class="restaurant-hero">
-      {% if restaurant.image_url %}<img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}">{% endif %}
-      <div class="restaurant-hero-copy">
-        <span class="eyebrow">{{ restaurant.cuisine }}</span>
-        <h1>{{ restaurant.name }}</h1>
-        <p>{{ restaurant.description }}</p>
-        <div class="hero-facts">
-          <span>★ {{ restaurant.rating|floatformat:1 }}</span>
-          <span>◷ {{ restaurant.delivery_min }}–{{ restaurant.delivery_max }} мин</span>
-          <span>
-            {% if restaurant.delivery_policy == "free" %}
-              Бесплатная доставка
-            {% elif restaurant.delivery_policy == "threshold" %}
-              {{ restaurant.delivery_fee|floatformat:0 }} ₽ · бесплатно от {{ restaurant.free_delivery_threshold|floatformat:0 }} ₽
-            {% else %}
-              Доставка {{ restaurant.delivery_fee|floatformat:0 }} ₽
-            {% endif %}
-          </span>
+    <header class="restaurant-banner">
+      <div class="restaurant-banner-photo">
+        {% if restaurant.image_url %}
+          <img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}">
+        {% else %}
+          <img src="{% static 'images/placeholders/restaurant.svg' %}" alt="">
+        {% endif %}
+      </div>
+      <div class="restaurant-banner-copy">
+        <span class="eyebrow">{{ restaurant.cuisine|upper }}</span>
+        <h1>
+          {{ restaurant.name }}
+        </h1>
+        <p>
+          {{ restaurant.description }}
+        </p>
+        <div class="banner-meta">
+          <span>Доставка <b>{{ restaurant.delivery_fee }} €</b></span><span>Меню ресторана</span>
         </div>
       </div>
     </header>
-    <nav class="menu-categories">
-      <a href="{% url 'restaurant_detail' restaurant.slug %}" class="{% if not selected_category %}active{% endif %}">Всё меню</a>
-      {% for category in categories %}<a href="?category={{ category.id }}#menu" class="{% if selected_category == category.id|stringformat:'s' %}active{% endif %}">{{ category.name }}</a>{% endfor %}
-    </nav>
-    <form class="menu-search" method="get">
-      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
-      {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}{% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}{% if availability %}<input type="hidden" name="availability" value="{{ availability }}">{% endif %}{% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-      <span>⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Искать в меню {{ restaurant.name }}" aria-label="Поиск по меню"><button class="btn btn-dark" type="submit">Найти</button>
-    </form>
-    <form class="menu-filter-panel" method="get">
-      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}{% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
-      <label>Цена от<input type="number" name="min_price" min="0" step="1" value="{{ min_price }}" placeholder="₽"></label>
-      <label>Цена до<input type="number" name="max_price" min="0" step="1" value="{{ max_price }}" placeholder="₽"></label>
-      <label>Наличие<select name="availability"><option value="available"{% if availability == "available" %} selected{% endif %}>В наличии</option><option value="unavailable"{% if availability == "unavailable" %} selected{% endif %}>Нет в наличии</option><option value="all"{% if availability == "all" %} selected{% endif %}>Все</option></select></label>
-      <label>Сортировка<select name="sort"><option value="category"{% if sort == "category" %} selected{% endif %}>По категориям</option><option value="name"{% if sort == "name" %} selected{% endif %}>По названию</option><option value="price_asc"{% if sort == "price_asc" %} selected{% endif %}>Сначала дешевле</option><option value="price_desc"{% if sort == "price_desc" %} selected{% endif %}>Сначала дороже</option></select></label>
-      <button class="btn btn-outline-dark" type="submit">Фильтровать</button>
-    </form>
-    {% for error in filter_errors %}<p class="text-danger small mb-2">{{ error }}</p>{% endfor %}
-    <div id="menu" class="menu-category-sections">
-      {% if products %}
-        {% if sort == "category" %}
-          {% regroup products by category.name as product_groups %}
-          {% for group in product_groups %}<section class="menu-category-section"><h2>{{ group.grouper }}</h2><div class="menu-products">{% for product in group.list %}{% include "catalog/product_card.html" %}{% endfor %}</div></section>{% endfor %}
-        {% else %}
-          <section class="menu-category-section"><h2>Блюда по выбранной сортировке</h2><div class="menu-products">{% for product in products %}{% include "catalog/product_card.html" %}{% endfor %}</div></section>
-        {% endif %}
-      {% else %}
-      <div class="empty-restaurants"><h2>Блюда не найдены</h2><p>Попробуйте изменить поиск или категорию.</p><a href="{% url 'restaurant_detail' restaurant.slug %}">Показать всё меню</a></div>
-      {% endif %}
+    <div class="section-heading menu-heading">
+      <div>
+        <span class="eyebrow">ВЫБИРАЙТЕ СВОЁ</span>
+        <h2>
+          Меню
+        </h2>
+      </div>
+      <span class="section-caption">{{ products|length }} позиций</span>
     </div>
-    {% if page_obj.paginator.num_pages > 1 %}<nav class="catalog-pagination" aria-label="Страницы меню"><span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?{{ query_string }}{% if query_string %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}{% if page_obj.has_next %}<a href="?{{ query_string }}{% if query_string %}&amp;{% endif %}page={{ page_obj.next_page_number }}">Дальше</a>{% endif %}</div></nav>{% endif %}
-  </div>
-  {% include "cart_sidebar.html" %}
-</section>
+    <form class="filter-bar menu-filter" method="get">
+      <label class="filter-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" name="q" value="{{ search_query }}" placeholder="Найти блюдо"></label><label class="filter-select"><span>Категория</span><select name="category"><option value="">Все категории</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+      </select></label><button class="button button-dark" type="submit">Применить <span aria-hidden="true">↗</span></button>
+      {% if search_query or selected_category %}
+        <a class="clear-filter" href="{% url 'restaurant_detail' restaurant.slug %}">Сбросить</a>
+      {% endif %}
+    </form>
+    <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <a class="product-photo" href="{% url 'product_detail' product.id %}">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+          {% else %}
+            <img src="{% static 'images/placeholders/dish.svg' %}" alt="" loading="lazy">
+          {% endif %}
+          </a>
+          <div class="product-info">
+            <span class="product-category">{{ product.category.name }}</span>
+            <h3>
+              <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+            </h3>
+            <p>
+              {{ product.description|truncatewords:13 }}
+            </p>
+            <div class="product-buy">
+              <strong>{{ product.price }} €</strong>
+              <form method="post" action="{% url 'cart_add' product.id %}">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="add-button" type="submit" aria-label="Добавить {{ product.name }} в корзину">Добавить <span>+</span></button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state">
+          <h2>
+            Блюда не найдены
+          </h2>
+          <p>
+            Попробуйте изменить фильтр.
+          </p>
+          <a class="text-link" href="{% url 'restaurant_detail' restaurant.slug %}">Вернуться к меню ↗</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
 {% endblock %}

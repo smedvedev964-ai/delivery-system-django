@@ -1,22 +1,36 @@
-{% extends "base.html" %}
-{% block title %}{{ product.name }} — Везём{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}
+  {{ product.name }} — Везём.
+{% endblock %}
 {% block content %}
-<section class="container product-detail-section">
-  {% if product.restaurant %}<a class="back-link" href="{% url 'restaurant_detail' product.restaurant.slug %}">← Вернуться в меню</a>{% else %}<a class="back-link" href="{% url 'home' %}">← Все рестораны</a>{% endif %}
-  <article class="product-detail">
-    <div class="product-detail-image">
-      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
-      {% elif product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">
-      {% else %}<div class="product-placeholder"><span>🍽</span></div>{% endif %}
+  <section class="page-wrap product-detail-page">
+    <a class="back-link" href="{% url 'restaurant_detail' product.restaurant.slug %}">← Вернуться в {{ product.restaurant.name }}</a>
+    <div class="product-detail-layout">
+      <div class="detail-image">
+        {% if product.image_url %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        {% else %}
+          <img src="{% static 'images/placeholders/dish.svg' %}" alt="">
+        {% endif %}
+      </div>
+      <div class="detail-copy">
+        <span class="eyebrow">{{ product.category.name|upper }}</span>
+        <h1>
+          {{ product.name }}
+        </h1>
+        <p>
+          {{ product.description }}
+        </p>
+        <div class="detail-price">
+          {{ product.price }}<small>€</small>
+        </div>
+        <form method="post" action="{% url 'cart_add' product.id %}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="button button-dark button-wide" type="submit">Добавить в корзину <span>＋</span></button>
+        </form>
+        <p class="detail-origin">
+          Из меню <a href="{% url 'restaurant_detail' product.restaurant.slug %}">{{ product.restaurant.name }}</a>
+        </p>
+      </div>
     </div>
-    <div class="product-detail-info">
-      <span class="product-category">{{ product.category.name }}</span>
-      <h1>{{ product.name }}</h1>
-      <p class="product-detail-description">{{ product.description|default:"Описание блюда пока не добавлено." }}</p>
-      <div class="product-detail-price">{{ product.price }} <small>₽</small></div>
-      {% if product.stock > 0 %}<p class="stock-available">Доступно для заказа</p>{% else %}<p class="stock-unavailable">Временно нет в наличии</p>{% endif %}
-      {% if product.stock > 0 and product.restaurant_id %}{% if user.is_authenticated %}<form method="post" action="{% url 'cart:add' product.id %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'product_detail' product.id %}"><button class="btn btn-dark" type="submit">Добавить в корзину</button></form>{% else %}<a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войти, чтобы добавить</a>{% endif %}{% endif %}
-    </div>
-  </article>
-</section>
+  </section>
 {% endblock %}
