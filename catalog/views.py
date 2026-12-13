@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.db.models import Q
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import Restaurant, Product, Category
@@ -35,7 +36,9 @@ def restaurant_detail(request,slug):
         products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
     if category.isdigit():
         products = products.filter(category_id=int(category))
-    categories = Category.objects.filter(products__restaurant=restaurant).distinct()
+    categories = Category.objects.filter(
+        products__restaurant=restaurant, products__is_active=True
+    ).distinct()
     return render(request,
         'restaurant_detail.html',
         {'restaurant': restaurant,
@@ -56,15 +59,15 @@ def cart_detail(request):
             'total': sum((x.line_total for x in lines),
                 Decimal('0.00'))})
 
+@require_POST
 def cart_add(request,pk):
-    if request.method == 'POST':
-        product = get_object_or_404(Product,pk=pk,is_active=True,restaurant__is_active=True)
-        current_lines = get_cart_lines(request)
-        if current_lines and any(line.product.restaurant_id != product.restaurant_id for line in current_lines):
-            messages.error(request, 'Нельзя объединять блюда разных ресторанов. Сначала очистите корзину.')
-        else:
-            add_product_to_cart(request,product.pk)
-            messages.success(request,f'«{product.name}» добавлено в корзину.')
+    product = get_object_or_404(Product,pk=pk,is_active=True,restaurant__is_active=True)
+    current_lines = get_cart_lines(request)
+    if current_lines and any(line.product.restaurant_id != product.restaurant_id for line in current_lines):
+        messages.error(request, 'Нельзя объединять блюда разных ресторанов. Сначала очистите корзину.')
+    else:
+        add_product_to_cart(request,product.pk)
+        messages.success(request,f'«{product.name}» добавлено в корзину.')
     target = request.POST.get('next','')
     if target and url_has_allowed_host_and_scheme(target,
         allowed_hosts={request.get_host()},
@@ -72,18 +75,19 @@ def cart_add(request,pk):
         return redirect(target)
     return redirect('cart_detail')
 
+@require_POST
 def cart_remove(request,pk):
-    if request.method == 'POST':
-        remove_product_from_cart(request,pk)
+    remove_product_from_cart(request,pk)
     return redirect('cart_detail')
 
 
+@require_POST
 def cart_update(request, pk):
-    if request.method == 'POST':
-        try:
-            quantity = int(request.POST.get('quantity', '1'))
-        except (TypeError, ValueError):
-            quantity = 1
-        cart_set_quantity(request, pk, max(0, min(quantity, 99)))
+    try:
+        quantity = int(request.POST.get('quantity', '1'))
+    except (TypeError, ValueError):
+        quantity = 1
+    updated = cart_set_quantity(request, pk, max(0, min(quantity, 99)))
+    if updated:
         messages.success(request, 'Количество в корзине обновлено.')
     return redirect('cart_detail')

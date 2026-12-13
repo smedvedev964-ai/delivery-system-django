@@ -56,7 +56,7 @@
             <span class="card-arrow" aria-hidden="true">↗</span>
           </div>
           <p>
-            {{ restaurant.cuisine }}<span>·</span>{{ restaurant.delivery_fee }} € доставка
+            {{ restaurant.cuisine }}<span>·</span>{{ restaurant.delivery_fee|floatformat:"-2" }} ₽ доставка
           </p>
           <div class="restaurant-description">
             {{ restaurant.description|truncatewords:14 }}

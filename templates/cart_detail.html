@@ -23,14 +23,14 @@
                 <h2>
                   {{ item.product.name }}
                 </h2>
-                <p>{{ item.product.price }} € за штуку</p>
+                <p>{{ item.product.price|floatformat:"-2" }} ₽ за штуку</p>
               </div>
               <form method="post" action="{% url 'cart_update' item.id %}" class="quantity-form">
                 {% csrf_token %}
                 <label>Количество <input type="number" name="quantity" min="0" max="99" value="{{ item.quantity }}" required></label>
                 <button class="remove-button" type="submit">Обновить</button>
               </form>
-              <strong>{{ item.line_total }} €</strong>
+              <strong>{{ item.line_total|floatformat:"-2" }} ₽</strong>
               <form method="post" action="{% url 'cart_remove' item.id %}">
                 {% csrf_token %}<button class="remove-button" type="submit">Убрать</button>
               </form>
@@ -40,7 +40,7 @@
         <aside class="order-summary">
           <span class="eyebrow">ИТОГО</span>
           <div class="summary-total">
-            {{ total }}<small>€</small>
+            {{ total|floatformat:"-2" }}<small>₽</small>
           </div>
           <p>
             Стоимость блюд в корзине

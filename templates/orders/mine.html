@@ -25,13 +25,13 @@
             </p>
             <p class="order-products">
               {% for item in order.items.all %}
-                {{ item.product.name }} × {{ item.quantity }} ({{ item.price }} €)
+                {{ item.product.name }} × {{ item.quantity }} ({{ item.price|floatformat:"-2" }} ₽)
                 {% if not forloop.last %}, {% endif %}
               {% endfor %}
             </p>
           </div>
           <div class="order-status">
-            <span>{{ order.get_status_display }}</span><strong>{{ order.total }} €</strong>
+            <span>{{ order.get_status_display }}</span><strong>{{ order.total|floatformat:"-2" }} ₽</strong>
           </div>
         </article>
       {% empty %}

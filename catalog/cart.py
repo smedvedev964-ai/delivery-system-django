@@ -52,12 +52,16 @@ def cart_add(request, product_id):
 def cart_set_quantity(request, product_id, quantity):
     cart = _get_session_cart(request)
     key = str(product_id)
+    # Quantity updates may only affect an item already added through cart_add.
+    if key not in cart:
+        return False
     if quantity <= 0:
         cart.pop(key, None)
     else:
         cart[key] = min(quantity, 99)
     request.session['cart'] = cart
     request.session.modified = True
+    return True
 
 
 def cart_remove(request, product_id):

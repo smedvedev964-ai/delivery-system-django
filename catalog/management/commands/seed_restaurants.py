@@ -346,7 +346,7 @@ class Command(BaseCommand):
                     'address': address,
                     'description': description,
                     'image_url': f'https://images.unsplash.com/{hero}?auto=format&fit=crop&w=1200&q=85',
-                    'delivery_fee': '0.00',
+                    'delivery_fee': '149.00',
                     'is_active': True})
             for dish, desc, price, category_name, image in dishes:
                 category, _ = Category.objects.get_or_create(name=category_name)

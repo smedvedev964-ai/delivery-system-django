@@ -12,7 +12,7 @@
       Спасибо! Ресторан скоро начнёт готовить ваш заказ.
     </p>
     <div class="success-meta">
-      <span>Номер заказа</span><strong>№{{ order.id }}</strong><span>Сумма</span><strong>{{ order.total }} €</strong>
+      <span>Номер заказа</span><strong>№{{ order.id }}</strong><span>Сумма</span><strong>{{ order.total|floatformat:"-2" }} ₽</strong>
     </div>
     <a class="button button-dark" href="{% url 'home' %}">На главную <span>↗</span></a>
   </section>

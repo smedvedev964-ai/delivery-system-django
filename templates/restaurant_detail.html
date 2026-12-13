@@ -22,7 +22,7 @@
           {{ restaurant.description }}
         </p>
         <div class="banner-meta">
-          <span>Доставка <b>{{ restaurant.delivery_fee }} €</b></span><span>Меню ресторана</span>
+          <span>Доставка <b>{{ restaurant.delivery_fee|floatformat:"-2" }} ₽</b></span><span>Меню ресторана</span>
         </div>
       </div>
     </header>
@@ -64,7 +64,7 @@
               {{ product.description|truncatewords:13 }}
             </p>
             <div class="product-buy">
-              <strong>{{ product.price }} €</strong>
+              <strong>{{ product.price|floatformat:"-2" }} ₽</strong>
               <form method="post" action="{% url 'cart_add' product.id %}">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="add-button" type="submit" aria-label="Добавить {{ product.name }} в корзину">Добавить <span>+</span></button>
               </form>

@@ -22,7 +22,7 @@
           {{ product.description }}
         </p>
         <div class="detail-price">
-          {{ product.price }}<small>€</small>
+          {{ product.price|floatformat:"-2" }}<small>₽</small>
         </div>
         <form method="post" action="{% url 'cart_add' product.id %}">
           {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="button button-dark button-wide" type="submit">Добавить в корзину <span>＋</span></button>

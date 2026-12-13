@@ -1,7 +1,8 @@
+from decimal import Decimal
+
 from django.db import models
 from django.core.validators import MinValueValidator
 
-from django.utils.text import slugify
 
 class Restaurant(models.Model):
     name = models.CharField('Название',max_length=140,unique=True)
@@ -13,7 +14,7 @@ class Restaurant(models.Model):
     delivery_fee = models.DecimalField('Стоимость доставки',
         max_digits=7,
         decimal_places=2,
-        default=3,
+        default=Decimal('150.00'),
         validators=[MinValueValidator(0)])
     is_active = models.BooleanField('Работает',default=True)
 
@@ -51,7 +52,7 @@ class Product(models.Model):
     price = models.DecimalField('Цена',
         max_digits=8,
         decimal_places=2,
-        validators=[MinValueValidator(0)])
+        validators=[MinValueValidator(Decimal('0.01'))])
     image_url = models.URLField('Фото блюда',blank=True)
     is_active = models.BooleanField('Доступно',default=True)
 

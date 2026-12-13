@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from catalog.forms import ProductForm, RestaurantForm
+from catalog.forms import ProductForm
 from catalog.models import Category, Product, Restaurant
 
 
@@ -41,6 +41,15 @@ class CatalogTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('price', form.errors)
 
+    def test_product_form_rejects_negative_price(self):
+        form = ProductForm(data={
+            'restaurant': self.restaurant.pk, 'category': self.category.pk,
+            'name': 'Тест', 'description': '', 'price': '-1.00',
+            'image_url': '', 'is_active': True,
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('price', form.errors)
+
     def test_guest_can_browse_but_cannot_checkout(self):
         response = self.client.get(reverse('orders:checkout'))
         self.assertEqual(response.status_code, 302)
@@ -56,6 +65,15 @@ class CatalogTests(TestCase):
         self.assertRedirects(response, reverse('cart_detail'))
         session = self.client.session
         self.assertEqual(list(session['cart'].keys()), [str(self.product.pk)])
+
+    def test_cart_update_cannot_insert_product_not_already_in_cart(self):
+        other = Restaurant.objects.create(name='Другой ресторан', slug='other-cart', cuisine='Азиатская')
+        other_product = Product.objects.create(
+            restaurant=other, category=self.category, name='Роллы', price=Decimal('8.00')
+        )
+        response = self.client.post(reverse('cart_update', args=[other_product.pk]), {'quantity': '3'})
+        self.assertRedirects(response, reverse('cart_detail'))
+        self.assertEqual(self.client.session.get('cart', {}), {})
 
     def test_staff_can_open_admin_crud_for_restaurants(self):
         User = get_user_model()
