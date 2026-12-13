@@ -13,7 +13,8 @@ class Restaurant(models.Model):
     delivery_fee = models.DecimalField('Стоимость доставки',
         max_digits=7,
         decimal_places=2,
-        default=3)
+        default=3,
+        validators=[MinValueValidator(0)])
     is_active = models.BooleanField('Работает',default=True)
 
     class Meta:

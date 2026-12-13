@@ -1249,3 +1249,9 @@ main {
     }
 
 }
+
+
+/* Управление количеством позиций в корзине */
+.quantity-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quantity-form label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.quantity-form input { width: 72px; min-height: 38px; padding: 6px 8px; border: 1px solid #d8d5cc; border-radius: 6px; font: inherit; }

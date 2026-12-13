@@ -36,8 +36,9 @@
             <span>{{ item.product.name }}<small>× {{ item.quantity }}</small></span><strong>{{ item.line_total }} €</strong>
           </div>
         {% endfor %}
-        <div class="summary-divider">
-        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-line"><span>Блюда</span><strong>{{ subtotal }} €</strong></div>
+        <div class="summary-line"><span>Доставка</span><strong>{{ delivery_fee }} €</strong></div>
         <div class="summary-line summary-final">
           <span>Итого</span><strong>{{ total }} €</strong>
         </div>

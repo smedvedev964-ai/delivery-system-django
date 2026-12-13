@@ -1,18 +1,20 @@
 from decimal import Decimal
+from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from .models import Restaurant, Product, Category
 
-from .cart import get_cart_lines, cart_add as add_product_to_cart, cart_remove as remove_product_from_cart
+from .cart import (get_cart_lines, cart_add as add_product_to_cart,
+                   cart_remove as remove_product_from_cart, cart_set_quantity)
 
 def home(request):
     restaurants = Restaurant.objects.filter(is_active=True)
     q = request.GET.get('q','').strip()
     cuisine = request.GET.get('cuisine','').strip()
     if q:
-        restaurants = restaurants.filter(name__icontains=q) | restaurants.filter(cuisine__icontains=q)
-    elif cuisine:
+        restaurants = restaurants.filter(Q(name__icontains=q) | Q(cuisine__icontains=q))
+    if cuisine:
         restaurants = restaurants.filter(cuisine=cuisine)
     cuisines = Restaurant.objects.filter(is_active=True).values_list('cuisine',
         flat=True).distinct().order_by('cuisine')
@@ -30,8 +32,8 @@ def restaurant_detail(request,slug):
     q = request.GET.get('q','').strip()
     category = request.GET.get('category','').strip()
     if q:
-        products = products.filter(name__icontains=q)
-    elif category.isdigit():
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+    if category.isdigit():
         products = products.filter(category_id=int(category))
     categories = Category.objects.filter(products__restaurant=restaurant).distinct()
     return render(request,
@@ -43,7 +45,7 @@ def restaurant_detail(request,slug):
             'selected_category': category})
 
 def product_detail(request,pk):
-    product = get_object_or_404(Product,pk=pk,is_active=True)
+    product = get_object_or_404(Product,pk=pk,is_active=True,restaurant__is_active=True)
     return render(request,'product_detail.html',{'product': product})
 
 def cart_detail(request):
@@ -56,9 +58,13 @@ def cart_detail(request):
 
 def cart_add(request,pk):
     if request.method == 'POST':
-        product = get_object_or_404(Product,pk=pk,is_active=True)
-        add_product_to_cart(request,product.pk)
-        messages.success(request,f'«{product.name}» добавлено в корзину.')
+        product = get_object_or_404(Product,pk=pk,is_active=True,restaurant__is_active=True)
+        current_lines = get_cart_lines(request)
+        if current_lines and any(line.product.restaurant_id != product.restaurant_id for line in current_lines):
+            messages.error(request, 'Нельзя объединять блюда разных ресторанов. Сначала очистите корзину.')
+        else:
+            add_product_to_cart(request,product.pk)
+            messages.success(request,f'«{product.name}» добавлено в корзину.')
     target = request.POST.get('next','')
     if target and url_has_allowed_host_and_scheme(target,
         allowed_hosts={request.get_host()},
@@ -69,4 +75,15 @@ def cart_add(request,pk):
 def cart_remove(request,pk):
     if request.method == 'POST':
         remove_product_from_cart(request,pk)
+    return redirect('cart_detail')
+
+
+def cart_update(request, pk):
+    if request.method == 'POST':
+        try:
+            quantity = int(request.POST.get('quantity', '1'))
+        except (TypeError, ValueError):
+            quantity = 1
+        cart_set_quantity(request, pk, max(0, min(quantity, 99)))
+        messages.success(request, 'Количество в корзине обновлено.')
     return redirect('cart_detail')

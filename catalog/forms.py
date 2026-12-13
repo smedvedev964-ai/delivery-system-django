@@ -4,6 +4,12 @@ from .models import Restaurant, Category, Product
 
 class RestaurantForm(forms.ModelForm):
 
+    def clean_delivery_fee(self):
+        fee = self.cleaned_data['delivery_fee']
+        if fee < 0:
+            raise forms.ValidationError('Стоимость доставки не может быть отрицательной.')
+        return fee
+
     class Meta:
         model = Restaurant
         fields = ['name',
@@ -35,6 +41,6 @@ class ProductForm(forms.ModelForm):
 
     def clean_price(self):
         price = self.cleaned_data['price']
-        if price < 0:
-            raise forms.ValidationError('Цена не может быть отрицательной.')
+        if price <= 0:
+            raise forms.ValidationError('Цена должна быть больше нуля.')
         return price

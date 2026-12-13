@@ -24,11 +24,9 @@
               {{ order.delivery_address }}
             </p>
             <p class="order-products">
-              {% for p in order.products.all %}
-                {{ p.name }}
-                {% if not forloop.last %}
-                  ,
-                {% endif %}
+              {% for item in order.items.all %}
+                {{ item.product.name }} × {{ item.quantity }} ({{ item.price }} €)
+                {% if not forloop.last %}, {% endif %}
               {% endfor %}
             </p>
           </div>

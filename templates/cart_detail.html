@@ -23,10 +23,13 @@
                 <h2>
                   {{ item.product.name }}
                 </h2>
-                <p>
-                  {{ item.quantity }} × {{ item.product.price }} €
-                </p>
+                <p>{{ item.product.price }} € за штуку</p>
               </div>
+              <form method="post" action="{% url 'cart_update' item.id %}" class="quantity-form">
+                {% csrf_token %}
+                <label>Количество <input type="number" name="quantity" min="0" max="99" value="{{ item.quantity }}" required></label>
+                <button class="remove-button" type="submit">Обновить</button>
+              </form>
               <strong>{{ item.line_total }} €</strong>
               <form method="post" action="{% url 'cart_remove' item.id %}">
                 {% csrf_token %}<button class="remove-button" type="submit">Убрать</button>
